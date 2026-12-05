@@ -6,3 +6,9 @@ db.sqlite3
 .env
 .vscode/
 media/
+report_html.html
+report_md.md
+report_json.json
+ zap.yaml
+django.log
+staticfiles/
