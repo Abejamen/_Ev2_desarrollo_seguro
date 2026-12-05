@@ -1,0 +1,21 @@
+name: Despliegue Continuo (CD) a Producción
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy to Cloud
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar código fusionado en main
+        uses: actions/checkout@v4
+
+      - name: Desplegar aplicación en la nube
+        run: |
+          echo "Desplegando versión aprobada por Security Gate..."
+          # Ejemplo con Deploy Hook de Render / Railway:
+          # curl -X POST "${{ secrets.DEPLOY_HOOK_URL }}"
