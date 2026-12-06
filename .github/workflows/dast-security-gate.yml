@@ -29,7 +29,7 @@ jobs:
 
       - name: 4. Preparar base de datos y levantar Django en segundo plano
         env:
-          SECRET_KEY: 'DJANGO_SECRET_KEY'
+          SECRET_KEY: 'clave-temporal-para-pruebas-ci-muy-larga-y-segura-12345'
           DEBUG: 'False'
           ALLOWED_HOSTS: '127.0.0.1,localhost'
         run: |
