@@ -29,23 +29,30 @@ jobs:
 
       - name: 4. Preparar base de datos y levantar Django en segundo plano
         env:
-          SECRET_KEY: 'clave-temporal-para-pruebas-ci'
+          SECRET_KEY: 'DJANGO_SECRET_KEY'
           DEBUG: 'False'
           ALLOWED_HOSTS: '127.0.0.1,localhost'
         run: |
           python manage.py migrate --noinput
-          python manage.py collectstatic --noinput || true
+          python manage.py collectstatic --noinput
           nohup python manage.py runserver 127.0.0.1:8000 > django.log 2>&1 &
           
-          # Esperar hasta que el servidor responda antes de lanzar ZAP
           echo "Esperando a que Django inicie..."
           for i in {1..30}; do
-            if curl -s -o /dev/null http://127.0.0.1:8000; then
-              echo "Django está arriba y respondiendo."
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000 || echo "000")
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "302" ]; then
+              echo "Django está arriba y respondiendo (HTTP $STATUS)."
               break
             fi
             sleep 1
           done
+          
+          # Si después de 30s sigue dando 500 o 000, mostrar el error y detener
+          if [ "$STATUS" != "200" ] && [ "$STATUS" != "302" ]; then
+            echo "ERROR: Django respondió con HTTP $STATUS"
+            cat django.log
+            exit 1
+          fi
 
       - name: 5. Ejecutar escaneo DAST con OWASP ZAP
         uses: zaproxy/action-baseline@v0.14.0
