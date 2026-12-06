@@ -13,4 +13,8 @@ class SecurityHeadersMiddleware:
             "img-src 'self' data:; "
             "frame-ancestors 'none';"
         )
+        response["Permissions-Policy"] = (
+            "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+        )
+        response["Cross-Origin-Embedder-Policy"] = "require-corp"
         return response
