@@ -1,25 +1,53 @@
 {% extends 'clientes/base.html' %}
-{% block content %}
-<h1>Catálogo de productos</h1>
-<p><a href="{% url 'inicio' %}">Volver al inicio</a> | <a href="{% url 'logout' %}">Cerrar sesión</a></p>
+{% block title %}Catálogo de Productos - Seguridad LTDA{% endblock %}
 
-<p><a href="{% url 'buscar' %}">Buscar productos</a></p>
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Catálogo de productos</h1>
+        <p class="text-muted mb-0">Explora nuestro equipamiento y soluciones disponibles.</p>
+    </div>
+    <a href="{% url 'buscar' %}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-search me-2"></i>Buscar y filtrar productos
+    </a>
+</div>
 
 {% if productos %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for p in productos %}
-    <div class="producto">
-        {% if p.imagen %}
-            <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" style="max-width:100%;height:auto;">
-        {% endif %}
-        <h3>{{ p.nombre }}</h3>
-        <p>Código: {{ p.codigo }}</p>
-        <p>Marca: {{ p.marca.nombre }} | Categoría: {{ p.categoria.nombre }}</p>
-        <p>Precio: ${{ p.precio }}</p>
-        <a href="{% url 'detalle_producto' p.id %}">Ver detalle</a>
+    <div class="col">
+        <div class="card h-100 border-0 shadow-sm">
+            {% if p.imagen %}
+                <img src="{{ p.imagen.url }}" class="card-img-top object-fit-cover" alt="{{ p.nombre }}" height="220">
+            {% else %}
+                <div class="bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center" style="height: 220px;">
+                    <i class="bi bi-image fs-1"></i>
+                </div>
+            {% endif %}
+            
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-light text-dark border">{{ p.categoria.nombre }}</span>
+                    <small class="text-muted">Cód: {{ p.codigo }}</small>
+                </div>
+                
+                <h2 class="h5 card-title fw-bold mb-1">{{ p.nombre }}</h2>
+                <p class="text-muted small mb-3">Marca: {{ p.marca.nombre }}</p>
+                
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold text-primary">${{ p.precio }}</span>
+                    <a href="{% url 'detalle_producto' p.id %}" class="btn btn-outline-primary btn-sm">
+                        Ver detalle <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-    <hr>
     {% endfor %}
+</div>
 {% else %}
-    <p>No hay productos cargados todavía.</p>
+<div class="alert alert-info border-0 shadow-sm">
+    <i class="bi bi-info-circle me-2"></i>No hay productos cargados todavía.
+</div>
 {% endif %}
 {% endblock %}

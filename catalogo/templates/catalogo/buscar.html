@@ -1,59 +1,103 @@
 {% extends 'clientes/base.html' %}
+{% block title %}Buscar Productos - Seguridad LTDA{% endblock %}
+
 {% block content %}
-<h1>Buscar productos</h1>
-<p>
-    <a href="{% url 'catalogo' %}">Volver al catálogo</a> |
-    <a href="{% url 'inicio' %}">Inicio</a> |
-    <a href="{% url 'logout' %}">Cerrar sesión</a>
-</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Buscar productos</h1>
+    <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver al catálogo
+    </a>
+</div>
 
-<form method="get" action="{% url 'buscar' %}">
-    {% csrf_token %}
-    <label>Nombre o código</label>
-    <input type="text" name="q" id="q" value="{{ q }}" list="lista-sugerencias" autocomplete="off">
-    <datalist id="lista-sugerencias"></datalist>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <form method="get" action="{% url 'buscar' %}" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="q" class="form-label fw-semibold">Nombre o código</label>
+                <input type="text" class="form-control" name="q" id="q" value="{{ q }}" 
+                       list="lista-sugerencias" placeholder="Ej: Cámara IP, Sensor..." autocomplete="off">
+                <datalist id="lista-sugerencias"></datalist>
+            </div>
 
-    <label>Categoría</label>
-    <select name="categoria">
-        <option value="">Todas</option>
-        {% for c in categorias %}
-            <option value="{{ c.id }}">{{ c.nombre }}</option>
-        {% endfor %}
-    </select>
+            <div class="col-md-4">
+                <label for="categoria" class="form-label fw-semibold">Categoría</label>
+                <select class="form-select" name="categoria" id="categoria">
+                    <option value="">Todas las categorías</option>
+                    {% for c in categorias %}
+                        <option value="{{ c.id }}">{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-    <label>Precio máximo</label>
-    <input type="text" name="precio_max">
+            <div class="col-md-3">
+                <label for="precio_max" class="form-label fw-semibold">Precio máximo</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" class="form-control" name="precio_max" id="precio_max" min="0" placeholder="Sin límite">
+                </div>
+            </div>
 
-    <button type="submit">Buscar</button>
-</form>
+            <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                <a href="{% url 'buscar' %}" class="btn btn-light">Limpiar filtros</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search me-1"></i>Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
-<h3>Resultados para: {{ q|safe }}</h3>
+{% if q %}
+    <h2 class="h5 mb-3">Resultados para: <span class="text-primary">{{ q }}</span></h2>
+{% endif %}
 
 {% if resultados %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for r in resultados %}
-        <div>
-            <p><strong>{{ r.nombre }}</strong> (código {{ r.codigo }})</p>
-            <p>Precio: ${{ r.precio }} | Stock: {{ r.stock }}</p>
-            <a href="{% url 'detalle_producto' r.id %}">Ver detalle</a>
+    <div class="col">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-light text-dark border">Cód: {{ r.codigo }}</span>
+                    {% if r.stock > 0 %}
+                        <span class="badge bg-success-subtle text-success">Stock: {{ r.stock }}</span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger">Sin stock</span>
+                    {% endif %}
+                </div>
+                
+                <h3 class="h5 card-title fw-bold mb-3">{{ r.nombre }}</h3>
+                
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold text-primary">${{ r.precio }}</span>
+                    <a href="{% url 'detalle_producto' r.id %}" class="btn btn-outline-primary btn-sm">
+                        Ver detalle <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
         </div>
-        <hr>
+    </div>
     {% endfor %}
+</div>
 {% else %}
-    <p>No se encontraron productos.</p>
+<div class="alert alert-light border text-center py-4">
+    <i class="bi bi-search fs-3 text-muted d-block mb-2"></i>
+    <p class="text-muted mb-0">No se encontraron productos con los criterios seleccionados.</p>
+</div>
 {% endif %}
 
 <script>
-    var campo = document.getElementById('q');
-    var lista = document.getElementById('lista-sugerencias');
+    const campo = document.getElementById('q');
+    const lista = document.getElementById('lista-sugerencias');
 
     campo.addEventListener('input', function () {
         if (campo.value.length < 2) { return; }
-        fetch("{% url 'sugerencias' %}?q=" + campo.value)
-            .then(function (r) { return r.json(); })
-            .then(function (datos) {
+        fetch("{% url 'sugerencias' %}?q=" + encodeURIComponent(campo.value))
+            .then(r => r.json())
+            .then(datos => {
                 lista.innerHTML = '';
-                datos.sugerencias.forEach(function (nombre) {
-                    var op = document.createElement('option');
+                datos.sugerencias.forEach(nombre => {
+                    const op = document.createElement('option');
                     op.value = nombre;
                     lista.appendChild(op);
                 });

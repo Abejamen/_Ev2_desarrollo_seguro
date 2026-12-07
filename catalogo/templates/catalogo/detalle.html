@@ -1,34 +1,80 @@
 {% extends 'clientes/base.html' %}
+{% block title %}{{ producto.nombre }} - Seguridad LTDA{% endblock %}
+
 {% block content %}
-<h1>{{ producto.nombre }}</h1>
-<p><a href="{% url 'catalogo' %}">Volver al catálogo</a></p>
+<div class="mb-4">
+    <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver al catálogo
+    </a>
+</div>
 
-{% if producto.imagen %}
-    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" style="max-width:100%;height:auto;">
-{% endif %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-lg-5">
+        <div class="row g-4 g-lg-5">
+            <!-- Columna de imagen -->
+            <div class="col-md-5">
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" class="img-fluid rounded border w-100" alt="{{ producto.nombre }}">
+                {% else %}
+                    <div class="bg-light border rounded d-flex flex-column align-items-center justify-content-center text-muted py-5">
+                        <i class="bi bi-camera fs-1 mb-2"></i>
+                        <span class="small">Sin imagen disponible</span>
+                    </div>
+                {% endif %}
+            </div>
 
-<h3>Descripción</h3>
-<p>{{ producto.descripcion|safe }}</p>
+            <!-- Columna de información -->
+            <div class="col-md-7 d-flex flex-column">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary-subtle text-primary">{{ producto.categoria.nombre }}</span>
+                    <span class="badge bg-light text-dark border">Marca: {{ producto.marca.nombre }}</span>
+                    <span class="text-muted small ms-auto">Código: <strong>{{ producto.codigo }}</strong></span>
+                </div>
 
-<h3>Información</h3>
-<p>Código: {{ producto.codigo }}</p>
-<p>Marca: {{ producto.marca.nombre }}</p>
-<p>Categoría: {{ producto.categoria.nombre }}</p>
-<p>Precio: ${{ producto.precio }}</p>
-<p>Stock: {{ producto.stock }}</p>
+                <h1 class="h2 fw-bold mb-3">{{ producto.nombre }}</h1>
 
-{% if producto.video_url %}
-    <h3>Video</h3>
-    <p><a href="{{ producto.video_url }}" target="_blank">Ver video</a></p>
-{% endif %}
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <span class="display-6 fw-bold text-dark">${{ producto.precio }}</span>
+                    {% if producto.stock > 0 %}
+                        <span class="badge bg-success-subtle text-success fs-6">
+                            <i class="bi bi-check-circle me-1"></i>Stock: {{ producto.stock }} unidades
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger fs-6">
+                            <i class="bi bi-x-circle me-1"></i>Agotado
+                        </span>
+                    {% endif %}
+                </div>
 
-{% if producto.archivo %}
-    <h3>Ficha descargable</h3>
-    <p><a href="{{ producto.archivo.url }}">Descargar archivo</a></p>
-{% endif %}
+                <h2 class="h6 text-uppercase text-muted fw-bold">Descripción</h2>
+                <div class="text-body mb-4">
+                    {{ producto.descripcion }}
+                </div>
 
-{% if producto.enlace %}
-    <h3>Más información</h3>
-    <p><a href="{{ producto.enlace }}" target="_blank">{{ producto.enlace }}</a></p>
-{% endif %}
+                {% if producto.video_url or producto.archivo or producto.enlace %}
+                <div class="mt-auto pt-3 border-top">
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Recursos adicionales</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if producto.video_url %}
+                            <a href="{{ producto.video_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-play-circle me-1"></i>Ver video
+                            </a>
+                        {% endif %}
+                        {% if producto.archivo %}
+                            <a href="{{ producto.archivo.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>Descargar ficha
+                            </a>
+                        {% endif %}
+                        {% if producto.enlace %}
+                            <a href="{{ producto.enlace }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>Más información
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

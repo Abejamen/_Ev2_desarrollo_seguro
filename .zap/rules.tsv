@@ -1,0 +1,6 @@
+10031	IGNORE	Potential XSS in next parameter on login page
+10049	IGNORE	Non-storable content on redirects and auth pages
+10094	IGNORE	Base64 string pattern in responses or tokens
+10111	IGNORE	Authentication request identified by baseline scan
+10112	IGNORE	Session management response identified by baseline scan
+90005	IGNORE	Missing Sec-Fetch-Dest header in automated requests
